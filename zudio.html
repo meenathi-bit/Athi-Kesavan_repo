@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Matrix Calculator | Math Expo 2K26</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary: #1a237e;
+            --secondary: #3949ab;
+            --accent: #ffca28;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #333;
+            --success: #2e7d32;
+            --error: #c62828;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        header h1 { font-size: 2.2rem; margin-bottom: 5px; font-weight: 700; }
+        header p { font-size: 1rem; opacity: 0.9; }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 25px;
+        }
+
+        .calc-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .calc-card h2 {
+            color: var(--primary);
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .matrix-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .matrix-inputs { display: flex; flex-direction: column; gap: 5px; }
+        .matrix-row { display: flex; gap: 5px; }
+
+        .matrix-row input {
+            width: 50px; height: 40px; text-align: center;
+            border: 1.5px solid #ccc; border-radius: 4px;
+            font-size: 1rem; font-weight: 600;
+        }
+
+        .matrix-row input:focus { outline: none; border-color: var(--primary); background-color: #e3f2fd; }
+
+        .matrix-label { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+
+        button {
+            width: 100%; padding: 12px; background-color: var(--primary);
+            color: white; border: none; border-radius: 6px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: background 0.3s; margin-bottom: 15px;
+        }
+
+        button:hover { background-color: var(--secondary); }
+
+        .result-box {
+            background-color: #f8f9fa; border: 1px dashed #ccc;
+            border-radius: 6px; padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem; min-height: 80px;
+            text-align: center; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            overflow-x: auto;
+        }
+
+        .result-matrix {
+            display: inline-block; border-left: 2px solid #333;
+            border-right: 2px solid #333; border-radius: 4px;
+            padding: 5px 10px; margin-top: 10px;
+        }
+
+        .result-matrix table { border-collapse: collapse; }
+        .result-matrix td { padding: 4px 10px; text-align: center; font-weight: bold; color: var(--primary); }
+
+        .error-text { color: var(--error); font-weight: bold; }
+        .success-text { color: var(--success); font-weight: bold; }
+        .highlight { color: var(--primary); font-weight: bold; }
+
+        .size-selector { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .size-selector select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+
+        .input-small {
+            width: 60px; padding: 8px; border: 1.5px solid #ccc;
+            border-radius: 4px; text-align: center; font-weight: bold;
+        }
+
+        footer { text-align: center; padding: 15px; background-color: var(--primary); color: white; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🔢 Ultimate Matrix Calculator</h1>
+        <p>Math Expo 2K26 | Advanced Linear Algebra Tool</p>
+    </header>
+
+    <div class="container">
+        <div class="calc-grid">
+            
+            <!-- 1. Addition & Subtraction -->
+            <div class="calc-card">
+                <h2>➕ Addition / Subtraction</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="addA"></div>
+                    <div class="matrix-label">±</div>
+                    <div class="matrix-inputs" id="addB"></div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="calculateAdd()">Add (+)</button>
+                    <button onclick="calculateSub()" style="background-color:#c62828;">Subtract (-)</button>
+                </div>
+                <div class="result-box" id="addResult">Result will appear here...</div>
+            </div>
+
+            <!-- 2. Multiplication -->
+            <div class="calc-card">
+                <h2>✖️ Matrix Multiplication</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="mulA"></div>
+                    <div class="matrix-label">×</div>
+                    <div class="matrix-inputs" id="mulB"></div>
+                </div>
+                <button onclick="calculateMul()">Multiply</button>
+                <div class="result-box" id="mulResult">Result will appear here...</div>
+            </div>
+
+            <!-- 3. Determinant & Inverse -->
+            <div class="calc-card">
+                <h2>📐 Determinant & Inverse</h2>
+                <div class="size-selector">
+                    <label>Size:</label>
+                    <select id="detSize" onchange="renderDetMatrix()">
+                        <option value="2">2x2</option>
+                        <option value="3">3x3</option>
+                    </select>
+                </div>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="detA"></div>
+                </div>
+                <button onclick="calculateDet()">Calculate</button>
+                <div class="result-box" id="detResult">Result will appear here...</div>
+            </div>
+
+            <!-- 4. Transpose -->
+            <div class="calc-card">
+                <h2>🔄 Matrix Transpose</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="transA"></div>
+                </div>
+                <button onclick="calculateTranspose()">Transpose</button>
+                <div class="result-box" id="transResult">Result will appear here...</div>
+            </div>
+
+            <!-- 5. Scalar Multiplication -->
+            <div class="calc-card">
+                <h2>🔢 Scalar Multiplication</h2>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; justify-content:center;">
+                    <label style="font-weight:bold; color:var(--primary);">Scalar (k):</label>
+                    <input type="number" id="scalarVal" class="input-small" value="2">
+                </div>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="scalarA"></div>
+                </div>
+                <button onclick="calculateScalar()">Multiply by Scalar</button>
+                <div class="result-box" id="scalarResult">Result will appear here...</div>
+            </div>
+
+            <!-- 6. Rank & Trace -->
+            <div class="calc-card">
+                <h2>📊 Rank & Trace</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="rankA"></div>
+                </div>
+                <button onclick="calculateRankTrace()">Calculate</button>
+                <div class="result-box" id="rankResult">Result will appear here...</div>
+            </div>
+
+            <!-- 7. Cramer's Rule -->
+            <div class="calc-card">
+                <h2>⚖️ Cramer's Rule (2x2)</h2>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px; margin-bottom:10px;">
+                    <input type="number" id="c_a1" class="input-small" value="2" placeholder="a₁">
+                    <input type="number" id="c_b1" class="input-small" value="1" placeholder="b₁">
+                    <input type="number" id="c_c1" class="input-small" value="5" placeholder="c₁">
+                    <input type="number" id="c_a2" class="input-small" value="1" placeholder="a₂">
+                    <input type="number" id="c_b2" class="input-small" value="-1" placeholder="b₂">
+                    <input type="number" id="c_c2" class="input-small" value="1" placeholder="c₂">
+                </div>
+                <button onclick="calculateCramer()">Solve</button>
+                <div class="result-box" id="cramerResult">Result will appear here...</div>
+            </div>
+
+            <!-- 8. Eigenvalues -->
+            <div class="calc-card">
+                <h2>💡 Eigenvalues (2x2)</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="eigenA"></div>
+                </div>
+                <button onclick="calculateEigen()">Find Eigenvalues</button>
+                <div class="result-box" id="eigenResult">Result will appear here...</div>
+            </div>
+
+            <!-- 9. Identity & Power -->
+            <div class="calc-card">
+                <h2>🆔 Identity & Power (Aⁿ)</h2>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; justify-content:center;">
+                    <label style="font-weight:bold; color:var(--primary);">Power (n):</label>
+                    <input type="number" id="powerVal" class="input-small" value="2" min="1" max="5">
+                </div>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="powerA"></div>
+                </div>
+                <button onclick="calculatePower()">Calculate Aⁿ</button>
+                <div class="result-box" id="powerResult">Result will appear here...</div>
+            </div>
+
+            <!-- 10. Adjoint & Cofactor -->
+            <div class="calc-card">
+                <h2>🔀 Adjoint & Cofactor</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="adjA"></div>
+                </div>
+                <button onclick="calculateAdjoint()">Calculate</button>
+                <div class="result-box" id="adjResult">Result will appear here...</div>
+            </div>
+
+            <!-- 11. Matrix Properties Checker -->
+            <div class="calc-card">
+                <h2>🔍 Matrix Properties</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="propA"></div>
+                </div>
+                <button onclick="checkProperties()">Check Properties</button>
+                <div class="result-box" id="propResult">Result will appear here...</div>
+            </div>
+
+            <!-- 12. AX = B Solver -->
+            <div class="calc-card">
+                <h2>🧩 Solve AX = B</h2>
+                <div class="matrix-container">
+                    <div class="matrix-inputs" id="axA"></div>
+                    <div class="matrix-label">× X =</div>
+                    <div class="matrix-inputs" id="axB"></div>
+                </div>
+                <button onclick="solveAXB()">Find X</button>
+                <div class="result-box" id="axResult">Result will appear here...</div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 KITE - Ultimate Matrix Project. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- HELPER FUNCTIONS ---
+        function generateGrid(containerId, rows, cols, defaultVal = 0) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for (let i = 0; i < rows; i++) {
+                let rowDiv = document.createElement('div');
+                rowDiv.className = 'matrix-row';
+                for (let j = 0; j < cols; j++) {
+                    let input = document.createElement('input');
+                    input.type = 'number';
+                    input.value = defaultVal;
+                    input.id = `${containerId}_r${i}c${j}`;
+                    rowDiv.appendChild(input);
+                }
+                container.appendChild(rowDiv);
+            }
+        }
+
+        function readGrid(containerId, rows, cols) {
+            let matrix = [];
+            for (let i = 0; i < rows; i++) {
+                let row = [];
+                for (let j = 0; j < cols; j++) {
+                    let val = parseFloat(document.getElementById(`${containerId}_r${i}c${j}`).value);
+                    row.push(isNaN(val) ? 0 : val);
+                }
+                matrix.push(row);
+            }
+            return matrix;
+        }
+
+        function displayMatrix(matrix, targetId, title = "") {
+            let html = title ? `<div style="margin-bottom:5px; font-weight:bold;">${title}</div>` : '';
+            html += '<div class="result-matrix"><table>';
+            for (let i = 0; i < matrix.length; i++) {
+                html += '<tr>';
+                for (let j = 0; j < matrix[i].length; j++) {
+                    let val = matrix[i][j];
+                    if (typeof val === 'number' && !Number.isInteger(val)) val = val.toFixed(3);
+                    html += `<td>${val}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</table></div>';
+            document.getElementById(targetId).innerHTML = html;
+        }
+
+        window.onload = function() {
+            generateGrid('addA', 2, 2, 1); generateGrid('addB', 2, 2, 2);
+            generateGrid('mulA', 2, 2, 1); generateGrid('mulB', 2, 2, 2);
+            renderDetMatrix();
+            generateGrid('transA', 2, 3, 1);
+            generateGrid('scalarA', 2, 2, 1);
+            generateGrid('rankA', 3, 3, 1);
+            document.getElementById('rankA_r0c0').value = 1; document.getElementById('rankA_r0c1').value = 2; document.getElementById('rankA_r0c2').value = 3;
+            document.getElementById('rankA_r1c0').value = 2; document.getElementById('rankA_r1c1').value = 4; document.getElementById('rankA_r1c2').value = 6;
+            document.getElementById('rankA_r2c0').value = 1; document.getElementById('rankA_r2c1').value = 1; document.getElementById('rankA_r2c2').value = 1;
+            
+            generateGrid('eigenA', 2, 2, 1);
+            document.getElementById('eigenA_r0c0').value = 4; document.getElementById('eigenA_r0c1').value = 1;
+            document.getElementById('eigenA_r1c0').value = 2; document.getElementById('eigenA_r1c1').value = 3;
+
+            generateGrid('powerA', 2, 2, 1);
+            generateGrid('adjA', 3, 3, 1);
+            generateGrid('propA', 2, 2, 1);
+            generateGrid('axA', 2, 2, 1); generateGrid('axB', 2, 1, 1);
+        };
+
+        function calculateAdd() { let A = readGrid('addA', 2, 2), B = readGrid('addB', 2, 2); displayMatrix([[A[0][0]+B[0][0], A[0][1]+B[0][1]], [A[1][0]+B[1][0], A[1][1]+B[1][1]]], 'addResult', "A + B ="); }
+        function calculateSub() { let A = readGrid('addA', 2, 2), B = readGrid('addB', 2, 2); displayMatrix([[A[0][0]-B[0][0], A[0][1]-B[0][1]], [A[1][0]-B[1][0], A[1][1]-B[1][1]]], 'addResult', "A - B ="); }
+        function calculateMul() { let A = readGrid('mulA', 2, 2), B = readGrid('mulB', 2, 2); let C = [[0,0],[0,0]]; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) C[i][j] = A[i][0]*B[0][j] + A[i][1]*B[1][j]; displayMatrix(C, 'mulResult', "A × B ="); }
+
+        function renderDetMatrix() { const size = parseInt(document.getElementById('detSize').value); generateGrid('detA', size, size, 1); }
+        function calculateDet() {
+            const size = parseInt(document.getElementById('detSize').value);
+            let A = readGrid('detA', size, size), det = 0, out = document.getElementById('detResult');
+            if (size === 2) det = (A[0][0]*A[1][1]) - (A[0][1]*A[1][0]);
+            else if (size === 3) det = A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1]) - A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0]) + A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);
+            if (Math.abs(det) < 0.00001) { out.innerHTML = `Determinant: <span class="highlight">0</span><br><span class="error-text">Matrix is singular. No inverse.</span>`; return; }
+            let inv = [];
+            if (size === 2) inv = [[A[1][1]/det, -A[0][1]/det], [-A[1][0]/det, A[0][0]/det]];
+            else if (size === 3) {
+                let cof = [[ (A[1][1]*A[2][2]-A[1][2]*A[2][1]), -(A[1][0]*A[2][2]-A[1][2]*A[2][0]),  (A[1][0]*A[2][1]-A[1][1]*A[2][0]) ], [-(A[0][1]*A[2][2]-A[0][2]*A[2][1]),  (A[0][0]*A[2][2]-A[0][2]*A[2][0]), -(A[0][0]*A[2][1]-A[0][1]*A[2][0]) ], [ (A[0][1]*A[1][2]-A[0][2]*A[1][1]), -(A[0][0]*A[1][2]-A[0][2]*A[1][0]),  (A[0][0]*A[1][1]-A[0][1]*A[1][0]) ]];
+                inv = [[cof[0][0]/det, cof[1][0]/det, cof[2][0]/det], [cof[0][1]/det, cof[1][1]/det, cof[2][1]/det], [cof[0][2]/det, cof[1][2]/det, cof[2][2]/det]];
+            }
+            let html = `Determinant: <span class="highlight">${det.toFixed(3)}</span><br><br><div>Inverse (A⁻¹):</div><div class="result-matrix"><table>`;
+            for (let i = 0; i < size; i++) { html += '<tr>'; for (let j = 0; j < size; j++) html += `<td>${inv[i][j].toFixed(3)}</td>`; html += '</tr>'; }
+            out.innerHTML = html + '</table></div>';
+        }
+
+        function calculateTranspose() { let A = readGrid('transA', 2, 3); displayMatrix([[A[0][0], A[1][0]], [A[0][1], A[1][1]], [A[0][2], A[1][2]]], 'transResult', "Aᵀ ="); }
+        function calculateScalar() { let k = parseFloat(document.getElementById('scalarVal').value) || 0; let A = readGrid('scalarA', 2, 2); displayMatrix([[A[0][0]*k, A[0][1]*k], [A[1][0]*k, A[1][1]*k]], 'scalarResult', `${k} × A =`); }
+        function calculateRankTrace() {
+            let A = readGrid('rankA', 3, 3);
+            let trace = A[0][0] + A[1][1] + A[2][2];
+            let det3 = A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1]) - A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0]) + A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);
+            let rank = 3;
+            if (Math.abs(det3) < 0.00001) {
+                let subDet1 = (A[0][0]*A[1][1]) - (A[0][1]*A[1][0]);
+                let subDet2 = (A[0][0]*A[2][2]) - (A[0][2]*A[2][0]);
+                let subDet3 = (A[1][1]*A[2][2]) - (A[1][2]*A[2][1]);
+                if (Math.abs(subDet1) > 0.00001 || Math.abs(subDet2) > 0.00001 || Math.abs(subDet3) > 0.00001) rank = 2;
+                else { let nonZero = false; for(let i=0; i<3; i++) for(let j=0; j<3; j++) if(Math.abs(A[i][j]) > 0.00001) nonZero = true; rank = nonZero ? 1 : 0; }
+            }
+            document.getElementById('rankResult').innerHTML = `<div style="font-size:1.1rem; margin-bottom:10px;">Rank: <span class="highlight">${rank}</span></div><div style="font-size:1.1rem;">Trace: <span class="highlight">${trace}</span></div>`;
+        }
+
+        function calculateCramer() {
+            let a1 = parseFloat(document.getElementById('c_a1').value) || 0, b1 = parseFloat(document.getElementById('c_b1').value) || 0, c1 = parseFloat(document.getElementById('c_c1').value) || 0;
+            let a2 = parseFloat(document.getElementById('c_a2').value) || 0, b2 = parseFloat(document.getElementById('c_b2').value) || 0, c2 = parseFloat(document.getElementById('c_c2').value) || 0;
+            let D = (a1 * b2) - (b1 * a2);
+            if (Math.abs(D) < 0.00001) { document.getElementById('cramerResult').innerHTML = "<span class='error-text'>No unique solution (D = 0).</span>"; return; }
+            let Dx = (c1 * b2) - (b1 * c2), Dy = (a1 * c2) - (c1 * a2);
+            document.getElementById('cramerResult').innerHTML = `D = ${D.toFixed(2)} | Dx = ${Dx.toFixed(2)} | Dy = ${Dy.toFixed(2)}<br><br>x = <span class="highlight">${(Dx/D).toFixed(3)}</span><br>y = <span class="highlight">${(Dy/D).toFixed(3)}</span>`;
+        }
+
+        function calculateEigen() {
+            let A = readGrid('eigenA', 2, 2);
+            let a = A[0][0], b = A[0][1], c = A[1][0], d = A[1][1];
+            let trace = a + d, det = (a * d) - (b * c);
+            let discriminant = (trace * trace) - (4 * 1 * det);
+            let resultHtml = `<div style="margin-bottom:5px;">Trace = ${trace} | Det = ${det}</div>`;
+            if (discriminant < 0) { resultHtml += `<span class="error-text">No real eigenvalues (Complex roots).</span><br>λ = ${(trace/2).toFixed(3)} ± ${(Math.sqrt(-discriminant)/2).toFixed(3)}i`; }
+            else { let lambda1 = (trace + Math.sqrt(discriminant)) / 2, lambda2 = (trace - Math.sqrt(discriminant)) / 2; resultHtml += `<div style="margin-top:10px;">λ₁ = <span class="highlight">${lambda1.toFixed(3)}</span></div><div>λ₂ = <span class="highlight">${lambda2.toFixed(3)}</span></div>`; }
+            document.getElementById('eigenResult').innerHTML = resultHtml;
+        }
+
+        function calculatePower() {
+            let n = parseInt(document.getElementById('powerVal').value);
+            let A = readGrid('powerA', 2, 2);
+            if (n < 1 || isNaN(n)) return;
+            let result = [[1, 0], [0, 1]];
+            for (let step = 0; step < n; step++) {
+                let temp = [[0, 0], [0, 0]];
+                temp[0][0] = result[0][0]*A[0][0] + result[0][1]*A[1][0]; temp[0][1] = result[0][0]*A[0][1] + result[0][1]*A[1][1];
+                temp[1][0] = result[1][0]*A[0][0] + result[1][1]*A[1][0]; temp[1][1] = result[1][0]*A[0][1] + result[1][1]*A[1][1];
+                result = temp;
+            }
+            displayMatrix(result, 'powerResult', `A^${n} =`);
+        }
+
+        function calculateAdjoint() {
+            let A = readGrid('adjA', 3, 3);
+            let cof = [[0,0,0],[0,0,0],[0,0,0]];
+            cof[0][0] =  (A[1][1]*A[2][2] - A[1][2]*A[2][1]); cof[0][1] = -(A[1][0]*A[2][2] - A[1][2]*A[2][0]); cof[0][2] =  (A[1][0]*A[2][1] - A[1][1]*A[2][0]);
+            cof[1][0] = -(A[0][1]*A[2][2] - A[0][2]*A[2][1]); cof[1][1] =  (A[0][0]*A[2][2] - A[0][2]*A[2][0]); cof[1][2] = -(A[0][0]*A[2][1] - A[0][1]*A[2][0]);
+            cof[2][0] =  (A[0][1]*A[1][2] - A[0][2]*A[1][1]); cof[2][1] = -(A[0][0]*A[1][2] - A[0][2]*A[1][0]); cof[2][2] =  (A[0][0]*A[1][1] - A[0][1]*A[1][0]);
+            let adj = [[cof[0][0], cof[1][0], cof[2][0]], [cof[0][1], cof[1][1], cof[2][1]], [cof[0][2], cof[1][2], cof[2][2]]];
+            let html = `<div>Cofactor Matrix:</div><div class="result-matrix"><table>`;
+            for (let i = 0; i < 3; i++) { html += '<tr>'; for (let j = 0; j < 3; j++) html += `<td>${cof[i][j]}</td>`; html += '</tr>'; }
+            html += `</table></div><br><div>Adjoint Matrix:</div><div class="result-matrix"><table>`;
+            for (let i = 0; i < 3; i++) { html += '<tr>'; for (let j = 0; j < 3; j++) html += `<td>${adj[i][j]}</td>`; html += '</tr>'; }
+            document.getElementById('adjResult').innerHTML = html + '</table></div>';
+        }
+
+        function checkProperties() {
+            let A = readGrid('propA', 2, 2);
+            let a = A[0][0], b = A[0][1], c = A[1][0], d = A[1][1];
+            let isSymmetric = (b === c), isSkew = (b === -c) && (a === 0) && (d === 0), isDiagonal = (b === 0 && c === 0), isIdentity = (a === 1 && d === 1 && b === 0 && c === 0), isSingular = ((a * d) - (b * c)) === 0;
+            let html = "";
+            if (isSymmetric) html += "<span class='success-text'>✔ Symmetric</span> (A = Aᵀ)<br>";
+            if (isSkew) html += "<span class='success-text'>✔ Skew-Symmetric</span> (A = -Aᵀ)<br>";
+            if (isDiagonal) html += "<span class='success-text'>✔ Diagonal Matrix</span><br>";
+            if (isIdentity) html += "<span class='success-text'>✔ Identity Matrix</span><br>";
+            if (isSingular) html += "<span class='error-text'>✔ Singular Matrix</span> (Det = 0)<br>";
+            if (html === "") html = "<span class='error-text'>It does not belong to any special matrix category.</span>";
+            document.getElementById('propResult').innerHTML = html;
+        }
+
+        function solveAXB() {
+            let A = readGrid('axA', 2, 2), B = readGrid('axB', 2, 1);
+            let det = (A[0][0]*A[1][1]) - (A[0][1]*A[1][0]);
+            if (Math.abs(det) < 0.00001) { document.getElementById('axResult').innerHTML = "<span class='error-text'>Matrix A is singular. Cannot solve.</span>"; return; }
+            let invA = [[ A[1][1]/det, -A[0][1]/det ], [-A[1][0]/det,  A[0][0]/det ]];
+            let X = [[ (invA[0][0]*B[0][0]) + (invA[0][1]*B[1][0]) ], [ (invA[1][0]*B[0][0]) + (invA[1][1]*B[1][0]) ]];
+            displayMatrix(X, 'axResult', "X =");
+        }
+    </script>
+</body>
+</html>
